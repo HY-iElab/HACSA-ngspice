@@ -8,8 +8,8 @@
 
 | 제안 | 국문 위치 | 영문 위치 | 변경 범위 |
 |---|---|---|---|
-| 1. 자동 설정 규칙 | [README.md — Target과 weight 자동 설정](../README.md#ko-target과-weight-자동-설정), 112–119행 | [README_en.md — Automatic targets and weights](../README.md#en-automatic-targets-and-weights), 112–119행 | 도입문과 네 행의 동작 표를 하나의 문단으로 교체 |
-| 2. 변수 번호 규칙 | [README.md — 2. 설계 변수 이름](../README.md#ko-2-설계-변수-이름), 176–178행 | [README_en.md — 2. Name the design variables](../README.md#en-2-name-the-design-variables), 176–178행 | suffix 관련 세 목록 항목을 한 항목으로 교체 |
+| 1. 자동 설정 규칙 | [README.md — Target과 weight 자동 설정](../README.md#ko-target과-weight-자동-설정), 112–119행 | [README.md — Automatic targets and weights](../README.md#en-automatic-targets-and-weights), 112–119행 | 도입문과 네 행의 동작 표를 하나의 문단으로 교체 |
+| 2. 변수 번호 규칙 | [README.md — 2. 설계 변수 이름](../README.md#ko-2-설계-변수-이름), 176–178행 | [README.md — 2. Name the design variables](../README.md#en-2-name-the-design-variables), 176–178행 | suffix 관련 세 목록 항목을 한 항목으로 교체 |
 | 3. Custom FoM 도입부 | [ADVANCED_USE.md — Custom FoM](ADVANCED_USE.md#ko-custom-fom), 111행 | [ADVANCED_USE_en.md — Custom FoM](ADVANCED_USE.md#en-custom-fom), 111행 | 도입 문단을 한 문장으로 교체 |
 | 4. Pareto 선별 설명 | [RESULTS.md — Pareto set을 저장하는 이유](RESULTS.md#ko-pareto-set을-저장하는-이유), 88행 | [RESULTS_en.md — Why save the Pareto set?](RESULTS.md#en-why-save-the-pareto-set), 88행 | 첫 문단 교체 |
 | 5. 구성 요소 표의 위치 | [ADVANCED_USE.md — Custom deck or specs](ADVANCED_USE.md#ko-custom-deck-or-specs), 247–254행 → 현재 11행 앞 | [ADVANCED_USE_en.md — Custom deck or specs](ADVANCED_USE.md#en-custom-deck-or-specs), 247–254행 → 현재 11행 앞 | 도입문과 표를 목차 뒤, 첫 절의 앵커 앞으로 이동 |
@@ -45,7 +45,7 @@
 
 ### 영문
 
-**위치:** [README_en.md — Automatic targets and weights](../README.md#en-automatic-targets-and-weights), **112–119행 전체**. 교체 범위는 국문과 같다.
+**위치:** [README.md — Automatic targets and weights](../README.md#en-automatic-targets-and-weights), **112–119행 전체**. 교체 범위는 국문과 같다.
 
 **원문**
 
@@ -92,7 +92,7 @@ Supplied targets and a complete pair of weight arrays are used as provided. Miss
 
 ### 영문
 
-**위치:** [README_en.md — 2. Name the design variables](../README.md#en-2-name-the-design-variables), **176–178행**.
+**위치:** [README.md — 2. Name the design variables](../README.md#en-2-name-the-design-variables), **176–178행**.
 
 **원문**
 

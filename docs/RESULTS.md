@@ -5,13 +5,13 @@
 
 <a id="en"></a>
 
-The optimization results from the following command are saved in `result_fc`.
+Run the example with the following command.
 
 ```bash
 python hacsa.py sample_manual.json
 ```
 
-`sample_manual.json` sets `run_name` to `"fc"`. This guide assumes `AutoCircuit` and the default store, [StoreParetoFront](#en-why-save-the-pareto-set).
+`sample_manual.json` sets `run_name` to `"fc"`. The working and result folders are `temp_{run_name}` and `result_{run_name}` (`temp` and `result` if `run_name` is empty). This guide assumes `AutoCircuit` and the default store, [StoreParetoFront](#en-why-save-the-pareto-set).
 
 <a id="en-generated-folders-and-files"></a>
 
@@ -25,7 +25,7 @@ HACSA-ngspice/
 ├── sample/
 │   ├── deck_fc
 │   └── pdk
-├── temp_fc/
+├── temp_{run_name}/
 │   ├── pdk
 │   ├── 0
 │   ├── 1
@@ -37,7 +37,7 @@ HACSA-ngspice/
 │   ├── spec_1
 │   ├── ...
 │   └── error/
-└── result_fc/
+└── result_{run_name}/
     ├── best_param
     ├── best_spec
     ├── param_0
@@ -50,22 +50,22 @@ HACSA-ngspice/
 |---|---|
 | `sample_manual.json` | Example run configuration, including search ranges, targets, and weights |
 | `sample/deck_fc`, `sample/pdk` | Input deck and the model file it includes |
-| `temp_fc/pdk` | Model file copied from `deck_imports` into the working folder |
-| `temp_fc/0`, `temp_fc/1`, ... | [Runnable copies](#en-how-files-are-created-during-a-run) of the input deck, named with numbers and no extension |
-| `temp_fc/param_i` | Parameters used to simulate design i in the batch |
-| `temp_fc/spec_i` | Specs of design i |
-| `temp_fc/post_i` | Runnable copy of the post deck, using the same `param_i` |
-| `temp_fc/post_spec_i` | Specs written by the post deck |
-| `temp_fc/error/` | Parameter files saved when the deck at `deck_path` produces no `spec_i` |
-| `result_fc/best_param`, `result_fc/best_spec` | Parameters and specs of the design with the highest FoM; the last line of `best_spec` also records the FoM |
-| `result_fc/param_i` | Parameters of retained design i, corresponding to the CSV row whose `idx` is i |
-| `result_fc/result_spec.csv` | [Table of indices, FoMs, and specs](#en-comparing-designs-in-the-csv) for the retained designs |
+| `temp_{run_name}/pdk` | Model file copied from `deck_imports` into the working folder |
+| `temp_{run_name}/0`, `temp_{run_name}/1`, ... | [Runnable copies](#en-how-files-are-created-during-a-run) of the input deck, named with numbers and no extension |
+| `temp_{run_name}/param_i` | Parameters used to simulate design i in the batch |
+| `temp_{run_name}/spec_i` | Specs of design i |
+| `temp_{run_name}/post_i` | Runnable copy of the post deck, using the same `param_i` |
+| `temp_{run_name}/post_spec_i` | Specs written by the post deck |
+| `temp_{run_name}/error/` | Parameter files saved when the deck at `deck_path` produces no `spec_i` |
+| `result_{run_name}/best_param`, `result_{run_name}/best_spec` | Parameters and specs of the design with the highest FoM; the last line of `best_spec` also records the FoM |
+| `result_{run_name}/param_i` | Parameters of retained design i, corresponding to the CSV row whose `idx` is i |
+| `result_{run_name}/result_spec.csv` | [Table of indices, FoMs, and specs](#en-comparing-designs-in-the-csv) for the retained designs |
 
-The working folder, `temp_fc`, reuses the same numbers for each batch, so it does not contain the full evaluation history. `result_fc` assigns new numbers to retained designs. **Do not assume that `temp_fc/param_0` and `result_fc/param_0` represent the same design.**
+The working folder, `temp_{run_name}`, reuses the same numbers for each batch, so it does not contain the full evaluation history. `result_{run_name}` assigns new numbers to retained designs. **Do not assume that `temp_{run_name}/param_0` and `result_{run_name}/param_0` represent the same design.**
 
-`best_param` and `best_spec` are saved whenever the best FoM improves during the run. `result_fc/param_i` and the CSV are saved when optimization finishes. If no designs pass the retention criteria, the CSV contains only column headers and no `param_i` files are saved.
+`best_param` and `best_spec` are saved whenever the best FoM improves during the run. `result_{run_name}/param_i` and the CSV are saved when optimization finishes. If no designs pass the retention criteria, the CSV contains only column headers and no `param_i` files are saved.
 
-A `run_name` of `"fc"` uses `temp_fc` and `result_fc`; an empty string uses `temp` and `result`. Rerunning with the same `run_name` replaces both folders, so copy any results you want to keep elsewhere before running again.
+Rerunning with the same `run_name` replaces both folders, so copy any results you want to keep elsewhere before running again.
 
 To simulate a saved design again, use `.include` in your deck to load its `param_i` or `best_param` file, then run the deck directly with SPICE.
 
@@ -73,7 +73,7 @@ To simulate a saved design again, use `.include` in your deck to load its `param
 
 ## Comparing designs in the CSV
 
-Open `result_fc/result_spec.csv` in a spreadsheet application. If it appears in a single column, set the delimiter to a comma. For `sample/deck_fc`, the first CSV row is:
+Open `result_{run_name}/result_spec.csv` in a spreadsheet application. If it appears in a single column, set the delimiter to a comma. For `sample/deck_fc`, the first CSV row is:
 
 ```csv
 idx,fom,negative_total_current_uA,gain_db,log10_ugbw,pm_deg,cmrr_db
@@ -123,15 +123,15 @@ Unmeasured post specs are treated as `-inf` in Pareto comparisons. If `reject_sp
 
 ## How files are created during a run
 
-The input deck is copied for each design, with its parameter and spec paths replaced, and the copy is run. For design 0 in a batch, `temp_fc/0` uses the following substitutions.
+The input deck is copied for each design, with its parameter and spec paths replaced, and the copy is run. For design 0 in a batch, `temp_{run_name}/0` uses the following substitutions.
 
-| Input deck | Runnable copy `temp_fc/0` |
+| Input deck | Runnable copy `temp_{run_name}/0` |
 |---|---|
 | `.include @PARAM_PATH@` | `.include param_0` |
 | `> @SPEC_PATH@` | `> spec_0` |
 | `>> @SPEC_PATH@` | `>> spec_0` |
 
-`temp_fc/1` uses `param_1` and `spec_1` in the same places. The circuit and analysis commands come from the input deck. Files in `deck_imports` are copied into the working folder under their original names.
+`temp_{run_name}/1` uses `param_1` and `spec_1` in the same places. The circuit and analysis commands come from the input deck. Files in `deck_imports` are copied into the working folder under their original names.
 
 Example `param_i` format:
 
@@ -142,7 +142,7 @@ Example `param_i` format:
 
 The solver's design variable values in 0–1 are converted to actual values using the ranges and increments in `design_space`, then written to the file. ngspice uses the included `.param` values for `{R0}`, `{C0}`, and other variables in the deck. See [Design space definition in the README](../README.md#en-design-space-definition) for the conversion rules.
 
-ngspice runs the copied deck from `temp_fc`, and the deck's `echo` commands create `spec_i`. Example spec file format:
+ngspice runs the copied deck from `temp_{run_name}`, and the deck's `echo` commands create `spec_i`. Example spec file format:
 
 ```text
 negative_total_current_uA -5.2
@@ -162,13 +162,13 @@ After optimization, the retained design variables are used to create `param_i` f
 
 <a id="ko"></a>
 
-다음 명령의 최적화 결과는 `result_fc` 폴더에서 확인한다.
+다음 명령으로 예제를 실행한다.
 
 ```bash
 python hacsa.py sample_manual.json
 ```
 
-`sample_manual.json`의 `run_name`은 `"fc"`이다. `AutoCircuit`과 기본 저장소 [StoreParetoFront](#ko-pareto-set을-저장하는-이유)를 기준으로 설명한다.
+`sample_manual.json`의 `run_name`은 `"fc"`이다. 작업 폴더는 `temp_{run_name}`, 결과 폴더는 `result_{run_name}`이며, `run_name`이 빈 문자열이면 각각 `temp`, `result`를 사용한다. `AutoCircuit`과 기본 저장소 [StoreParetoFront](#ko-pareto-set을-저장하는-이유)를 기준으로 설명한다.
 
 <a id="ko-생성되는-폴더와-파일"></a>
 
@@ -182,7 +182,7 @@ HACSA-ngspice/
 ├── sample/
 │   ├── deck_fc
 │   └── pdk
-├── temp_fc/
+├── temp_{run_name}/
 │   ├── pdk
 │   ├── 0
 │   ├── 1
@@ -194,7 +194,7 @@ HACSA-ngspice/
 │   ├── spec_1
 │   ├── ...
 │   └── error/
-└── result_fc/
+└── result_{run_name}/
     ├── best_param
     ├── best_spec
     ├── param_0
@@ -207,22 +207,22 @@ HACSA-ngspice/
 |---|---|
 | `sample_manual.json` | 탐색 범위, target, weight 등의 실행 설정 예시 |
 | `sample/deck_fc`, `sample/pdk` | 입력 deck과 그 deck이 include하는 모델 파일 |
-| `temp_fc/pdk` | `deck_imports`에서 작업 폴더로 복사한 모델 파일 |
-| `temp_fc/0`, `temp_fc/1`, ... | 입력 deck의 [실행용 복제본](#ko-실행-중-파일이-만들어지는-과정). 확장자 없이 번호를 이름으로 사용한다 |
-| `temp_fc/param_i` | batch의 i번째 설계안을 시뮬레이션할 parameter |
-| `temp_fc/spec_i` | i번째 설계안의 spec |
-| `temp_fc/post_i` | 추가 deck의 실행용 복사본. 같은 `param_i`를 사용한다 |
-| `temp_fc/post_spec_i` | 추가 deck이 기록한 spec |
-| `temp_fc/error/` | `deck_path`의 deck이 `spec_i`를 만들지 못했을 때 보관하는 param 파일 |
-| `result_fc/best_param`, `result_fc/best_spec` | 최고 FoM을 얻은 설계안의 parameter와 spec. `best_spec` 마지막 줄에는 FoM도 기록한다 |
-| `result_fc/param_i` | 최종 보관한 i번째 설계안의 parameter. CSV의 `idx`가 i인 행에 대응한다 |
-| `result_fc/result_spec.csv` | 최종 보관한 설계안들의 [index, FoM, spec을 모은 표](#ko-csv로-설계안-비교하기) |
+| `temp_{run_name}/pdk` | `deck_imports`에서 작업 폴더로 복사한 모델 파일 |
+| `temp_{run_name}/0`, `temp_{run_name}/1`, ... | 입력 deck의 [실행용 복제본](#ko-실행-중-파일이-만들어지는-과정). 확장자 없이 번호를 이름으로 사용한다 |
+| `temp_{run_name}/param_i` | batch의 i번째 설계안을 시뮬레이션할 parameter |
+| `temp_{run_name}/spec_i` | i번째 설계안의 spec |
+| `temp_{run_name}/post_i` | 추가 deck의 실행용 복사본. 같은 `param_i`를 사용한다 |
+| `temp_{run_name}/post_spec_i` | 추가 deck이 기록한 spec |
+| `temp_{run_name}/error/` | `deck_path`의 deck이 `spec_i`를 만들지 못했을 때 보관하는 param 파일 |
+| `result_{run_name}/best_param`, `result_{run_name}/best_spec` | 최고 FoM을 얻은 설계안의 parameter와 spec. `best_spec` 마지막 줄에는 FoM도 기록한다 |
+| `result_{run_name}/param_i` | 최종 보관한 i번째 설계안의 parameter. CSV의 `idx`가 i인 행에 대응한다 |
+| `result_{run_name}/result_spec.csv` | 최종 보관한 설계안들의 [index, FoM, spec을 모은 표](#ko-csv로-설계안-비교하기) |
 
-작업 폴더 `temp_fc`는 batch마다 같은 번호를 재사용하므로 전체 평가 이력은 아니다. `result_fc`는 보관한 설계안에 새 번호를 붙인다. **`temp_fc/param_0`와 `result_fc/param_0`는 같은 설계안이라고 볼 수 없다.**
+작업 폴더 `temp_{run_name}`는 batch마다 같은 번호를 재사용하므로 전체 평가 이력은 아니다. `result_{run_name}`는 보관한 설계안에 새 번호를 붙인다. **`temp_{run_name}/param_0`와 `result_{run_name}/param_0`는 같은 설계안이라고 볼 수 없다.**
 
-`best_param`·`best_spec`은 실행 중 최고 FoM 갱신 시, `result_fc/param_i`와 CSV는 최적화 완료 시 저장한다. 보관 기준을 통과한 설계안이 없으면 CSV에는 열 이름만 있고 `param_i`는 없다.
+`best_param`·`best_spec`은 실행 중 최고 FoM 갱신 시, `result_{run_name}/param_i`와 CSV는 최적화 완료 시 저장한다. 보관 기준을 통과한 설계안이 없으면 CSV에는 열 이름만 있고 `param_i`는 없다.
 
-`run_name`이 `"fc"`이면 `temp_fc`·`result_fc`, 빈 문자열이면 `temp`·`result` 폴더를 쓴다. 같은 `run_name`으로 재실행하면 두 폴더를 교체하므로, 보관할 결과는 미리 다른 곳으로 복사한다.
+같은 `run_name`으로 재실행하면 두 폴더를 교체하므로, 보관할 결과는 미리 다른 곳으로 복사한다.
 
 저장한 설계안을 다시 시뮬레이션하려면, 사용할 deck에서 해당 `param_i` 또는 `best_param` 파일을 `.include`하고 SPICE로 직접 실행한다.
 
@@ -230,7 +230,7 @@ HACSA-ngspice/
 
 ## CSV로 설계안 비교하기
 
-`result_fc/result_spec.csv`를 스프레드시트 프로그램으로 연다(한 열로 읽히면 구분자를 쉼표로 지정한다). `sample/deck_fc`의 CSV 첫 행은 다음과 같다.
+`result_{run_name}/result_spec.csv`를 스프레드시트 프로그램으로 연다(한 열로 읽히면 구분자를 쉼표로 지정한다). `sample/deck_fc`의 CSV 첫 행은 다음과 같다.
 
 ```csv
 idx,fom,negative_total_current_uA,gain_db,log10_ugbw,pm_deg,cmrr_db
@@ -240,7 +240,7 @@ idx,fom,negative_total_current_uA,gain_db,log10_ugbw,pm_deg,cmrr_db
 - `fom`: 설계안의 FoM(클수록 좋음). CSV는 FoM 순서로 정렬하지 않는다.
 - 나머지 열: deck의 저장 순서대로 기록한 spec. 한 행이 한 설계안이다.
 
-[추가 평가](ADVANCED_USE.md#ko-post-evaluation)를 쓰면 `deck_path`의 spec 열 뒤에 `post_deck_path`의 spec 열이 붙는다. CSV와 `best_spec`은 같은 spec 순서로 미측정 spec을 빈칸으로, 측정 실패값을 `-1e10`으로 기록한다.
+[추가 평가](ADVANCED_USE.md#ko-post-evaluation)를 쓰면 `deck_path`의 spec 열 다음 순서로 `post_deck_path`의 spec 열이 기록된다. CSV와 `best_spec`은 같은 spec 순서로 미측정 spec을 빈칸으로, 측정 실패값을 `-1e10`으로 기록한다.
 
 `fom`이나 관심 있는 spec으로 정렬해 후보를 고르고, 두 spec을 X·Y축으로 한 산점도로 관계를 살펴본다. 예를 들어 전원 전류와 단위 이득 대역폭의 산점도를 그린다.
 
@@ -280,15 +280,15 @@ A와 B는 gain·대역폭의 trade-off를 보여준다. 이런 후보만 남기�
 
 ## 실행 중 파일이 만들어지는 과정
 
-입력 deck은 설계안마다 parameter·spec 경로를 바꿔 복제해 실행한다. batch의 0번째 설계안에 쓸 `temp_fc/0`의 치환 예시이다.
+입력 deck은 설계안마다 parameter·spec 경로를 바꿔 복제해 실행한다. batch의 0번째 설계안에 쓸 `temp_{run_name}/0`의 치환 예시이다.
 
-| 입력 deck | 실행용 복제본 `temp_fc/0` |
+| 입력 deck | 실행용 복제본 `temp_{run_name}/0` |
 |---|---|
 | `.include @PARAM_PATH@` | `.include param_0` |
 | `> @SPEC_PATH@` | `> spec_0` |
 | `>> @SPEC_PATH@` | `>> spec_0` |
 
-`temp_fc/1`에서는 같은 자리에 `param_1`, `spec_1`을 쓴다. 복제본의 회로·해석 명령은 입력 deck에서 가져온다. `deck_imports`의 파일은 원래 이름으로 작업 폴더에 복사한다.
+`temp_{run_name}/1`에서는 같은 자리에 `param_1`, `spec_1`을 쓴다. 복제본의 회로·해석 명령은 입력 deck에서 가져온다. `deck_imports`의 파일은 원래 이름으로 작업 폴더에 복사한다.
 
 `param_i`의 형식 예시이다.
 
@@ -299,7 +299,7 @@ A와 B는 gain·대역폭의 trade-off를 보여준다. 이런 후보만 남기�
 
 solver의 0~1 설계 변수는 `design_space`의 범위·간격에 맞는 실제 값으로 변환해 기록한다. ngspice는 deck의 `{R0}`, `{C0}` 등에 include한 `.param` 값을 사용한다. 변환 규칙은 [README의 Design Space 정의](../README.md#ko-design-space-정의)를 참고한다.
 
-ngspice는 `temp_fc` 안에서 복제본을 실행하고, deck의 `echo` 명령으로 `spec_i`를 만든다. 다음은 spec 파일의 형식 예시이다.
+ngspice는 `temp_{run_name}` 안에서 복제본을 실행하고, deck의 `echo` 명령으로 `spec_i`를 만든다. 다음은 spec 파일의 형식 예시이다.
 
 ```text
 negative_total_current_uA -5.2

@@ -564,7 +564,7 @@ python hacsa.py sample_post.json
 }
 ```
 
-`target_spec`, `pre_weight`, `post_weight`, `reject_spec`은 `deck_path`의 spec 저장 순서 뒤에 `post_deck_path`의 spec 저장 순서를 붙인다. 예제의 앞 네 값은 전원 전류(µA, 부호 반전), 이득(dB), 단위 이득 대역폭(Hz, `log10` 변환), 위상 여유(°)에 대응한다. 마지막 값은 1 Hz–10 kHz의 입력 잡음이다. 잡음 목표는 40 µV 이하이므로 측정값의 부호를 반전하고 target을 -40.0으로 둔다.
+`target_spec`, `pre_weight`, `post_weight`, `reject_spec`은 각 deck의 spec 저장 순서를 따르며, `post_deck_path`의 spec은 마지막 순서로 집계된다. 예제의 앞 네 값은 전원 전류(µA, 부호 반전), 이득(dB), 단위 이득 대역폭(Hz, `log10` 변환), 위상 여유(°)에 대응한다. 마지막 값은 1 Hz–10 kHz의 입력 잡음이다. 잡음 목표는 40 µV 이하이므로 측정값의 부호를 반전하고 target을 -40.0으로 둔다.
 
 추가 측정식은 `deck_path`의 출력 파일을 덮어쓰지 않도록 기존 [deck 작성 규칙](../README.md#ko-deck-작성-규칙)에 맞춰 추가 deck에 작성한다. 두 deck은 동일한 `@PARAM_PATH@` 파일을 include해 설계 변수 값을 읽고, 중복되지 않는 spec 이름으로 `@SPEC_PATH@`에 쓴다. 두 deck이 필요로 하는 파일은 `deck_imports`에 넣는다.
 

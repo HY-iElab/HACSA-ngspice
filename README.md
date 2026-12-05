@@ -82,14 +82,14 @@ The following example sets targets and weights manually (see `sample_manual.json
 - `deck_path`: Path to the deck. Relative paths are resolved from the folder containing `hacsa.py`; absolute paths are also supported.
 - `deck_imports`: List of files to copy into the working folder alongside the deck. Use `sample/pdk` for the `.include "pdk"` line in `deck_fc`. List multiple files in order inside `[ ]`, or omit this field if no supporting files are needed.
 - `reject_spec`: Lower bounds on the performance metrics (specs) of designs to retain. A design is excluded if any spec falls below its bound. Omitting this field disables this filter. The default store retains the Pareto set of the designs that pass.
-- `max_evals`: Evaluation count at which the solver should stop.
+- `max_evals`: Evaluation count at which the solver should stop. Evaluations run in batches, so the actual count may be higher.
 - `early_stop`: Whether to stop when the targets are met (default: `false`).
 - `target_spec`: Minimum target value for each spec (default: `0`).
 - `pre_weight`: Positive weights applied to the figure of merit (FoM) when any target is unmet.
 - `post_weight`: Nonnegative weights applied to the FoM when all targets are met. If either weight array is omitted, both are set automatically.
 - `design_space`: [Search ranges](#en-design-space-definition) for the deck's design variables. Each array is ordered as `[lower, upper, resolution, unit, is_log]`.
 
-`reject_spec`, `target_spec`, `pre_weight`, and `post_weight` must all follow the order in which the deck writes its specs. The mapping for `sample/deck_fc` is shown below.
+`reject_spec`, `target_spec`, `pre_weight`, and `post_weight` must all follow the order in which each deck writes its specs, with `post_deck_path` specs last. The mapping for `sample/deck_fc` is shown below.
 
 | Index | Spec written by the deck | `reject_spec` | `target_spec` | `pre_weight` | `post_weight` |
 |---:|---|---:|---:|---:|---:|
@@ -294,7 +294,7 @@ Logarithmic scale:
 
 $x = 10^{\log_{10}(\mathrm{lower}) + v(\log_{10}(\mathrm{upper}) - \log_{10}(\mathrm{lower}))}$
 
-The converted value is rounded to the specified `resolution`. `is_log` does not change the value range, but it can affect solver performance.
+The converted value is rounded to the nearest value within the bounds that can be written with `digits` decimal places. If `resolution` is set, only values of the form `lower + n × resolution` for nonnegative integers `n` are used. `is_log` does not change the value range, but it can affect solver performance.
 
 <a id="en-fom-definition"></a>
 
@@ -426,14 +426,14 @@ target과 weight를 직접 지정한 설정 예제이다(`sample_manual.json` �
 - `deck_path`: deck 경로. 상대 경로는 `hacsa.py` 폴더 기준이며, 절대 경로도 지원.
 - `deck_imports`: deck과 같은 실행 폴더에 복사할 파일 경로 목록. deck_fc의 `.include "pdk"`를 위해 `sample/pdk`를 지정한다. 여러 파일은 [ ] 안에 순서대로 나열하고, 보조 파일이 없으면 생략한다.
 - `reject_spec`: 보관할 design의 spec 하한. 하나라도 미달하면 design을 제외한다(생략 시 필터 미적용). 기본 저장소는 통과한 design 중 Pareto set을 보관한다.
-- `max_evals`: solver의 평가 종료 기준 횟수.
+- `max_evals`: solver의 평가 종료 기준 횟수. batch 단위로 평가하므로 실제 횟수는 넘을 수 있다.
 - `early_stop`: target 달성 시 종료 여부(기본값 `false`).
 - `target_spec`: 각 spec의 최소 목표값(기본값 `0`).
 - `pre_weight`: 하나라도 target 미달일 때 FoM에 적용할 양의 가중치.
 - `post_weight`: 모든 target 달성 시 FoM에 적용할 0 이상의 가중치. 두 weight 중 하나라도 생략하면 둘 다 자동 설정.
 - `design_space`: deck의 설계 변수별 [탐색 범위](#ko-design-space-정의). 배열 순서는 `[lower, upper, resolution, unit, is_log]`.
 
-`reject_spec`, `target_spec`, `pre_weight`, `post_weight`는 모두 deck의 spec 저장 순서를 따른다(`sample/deck_fc`의 대응은 아래 표 참조).
+`reject_spec`, `target_spec`, `pre_weight`, `post_weight`는 각 deck의 spec 저장 순서를 따르며, `post_deck_path`의 spec은 마지막 순서로 집계된다. 아래 표는 `sample/deck_fc`의 spec별 설정값을 보여준다.
 
 | index | deck에 저장된 spec | `reject_spec` | `target_spec` | `pre_weight` | `post_weight` |
 |---:|---|---:|---:|---:|---:|
@@ -473,7 +473,7 @@ JSON에 추가할 수 있는 선택 항목이다.
 
 ### Target과 weight 자동 설정
 
-입력한 target과 weight pair는 그대로 쓰고, 빠진 쪽만 ngspice로 Sobol 표본을 평가해 구한다. `post_deck_path`의 spec은 자동 설정에서 제외하고 기존 target·weight를 유지한다(기본값은 각각 `0`, `1`).
+입력한 target과 weight pair는 그대로 쓰고, 빠진 쪽만 ngspice로 Sobol 표본을 평가해 구한다. `post_deck_path`의 spec은 자동 설정에서 제외되고 기존 target·weight를 유지한다(기본값은 각각 `0`, `1`).
 
 | `target_spec` | `pre_weight`, `post_weight` | 동작 |
 |---|---|---|
@@ -626,7 +626,7 @@ prefix 항목은 같은 prefix의 모든 설계 변수에 적용할 기본값이
 "M10": [30, 60, 1, "", false]
 ```
 
-`M10`만 `30`~`60`, 나머지 `M` 변수는 `1`~`60`을 사용한다. deck의 각 prefix에는 기본 항목 또는 모든 개별 항목이 필요하다. deck에 없는 `design_space` 항목은 사용하지 않는다.
+`M10`만 `30`\~`60`, 나머지 `M` 변수는 `1`\~`60`을 사용한다. deck의 각 prefix에는 기본 항목 또는 모든 개별 항목이 필요하다. deck에 없는 `design_space` 항목은 사용하지 않는다.
 
 solver가 제안한 `[0, 1]` 범위의 값 `v`는 실제 값 `x`로 다음처럼 변환된다.
 
@@ -638,7 +638,7 @@ log scale:
 
 $x = 10^{\log_{10}(\mathrm{lower}) + v(\log_{10}(\mathrm{upper}) - \log_{10}(\mathrm{lower}))}$
 
-변환한 값은 `resolution`에 맞춰 반올림된다. `is_log`는 값의 범위를 바꾸지 않지만 solver 성능에는 영향을 줄 수 있다.
+변환한 값은 범위 안에서 소수 `digits`자리로 기록할 수 있는 가장 가까운 값으로 반올림된다. `resolution`을 지정하면 `n`이 0 이상의 정수인 `lower + n × resolution` 값만 사용한다. `is_log`는 값의 범위를 바꾸지 않지만 solver 성능에는 영향을 줄 수 있다.
 
 <a id="ko-fom-정의"></a>
 
